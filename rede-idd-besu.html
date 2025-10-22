@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Git Wiki - Rede IDD Besu</title>
+</head>
+<body>
+
+    <h1 id="iliada-m3">🌐 ILIADA M3 - Manual de Criação Rede Besu IDD v1-3</h1>
+
+    <h2 id="instalar-vm"># 1.1. Instalar VM com Ubuntu 22.04 Server LTS</h2>
+    <h3>Recursos</h3>
+    <ul>
+        <li>CPU: 4 Cores ou vCPUs</li>
+        <li>RAM: 6 GB</li>
+        <li>Disco: 100 GB SSD</li>
+        <li>Conectividade de rede: 1G Eth</li>
+    </ul>
+
+    <h2 id="instalar-aplicacoes"># 1.2. Instalar aplicações</h2>
+    <pre><code>sudo apt update
+# git
+# cURL
+# unzip 
+sudo apt install-y zip unzip
+    </code></pre>
+
+    <h2 id="instalar-docker"># 1.3. Instalar docker 24 ou Superior</h2>
+    <pre><code>sudo apt-get update
+
+sudo apt-get install -y ca-certificates curl gnupg lsb-release
+
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+
+echo \
+"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \$(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+sudo apt-get update
+
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+docker --version
+
+sudo docker run hello-world
+    </code></pre>
+
+    <h2 id="instalar-docker-compose"># 1.4. Instalar docker compose v2 ou Superior</h2>
+    <pre><code>sudo curl -L "https://github.com/docker/compose/releases/download/v2.20.3/docker-compose-linux-x86_64" -o docker-compose
+
+sudo cp docker-compose /usr/bin/docker-compose
+
+sudo chmod +x /usr/bin/docker-compose
+
+docker-compose --version
+    </code></pre>
+
+    <h2 id="instalar-jdk"># 1.5. Instalar JDK 17+</h2>
+    <pre><code>apt-cache search openjdk | grep openjdk-17
+
+sudo apt install openjdk-17-jre
+
+sudo apt install openjdk-17-jdk
+
+java --version
+
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
+echo $JAVA_HOME 
+
+export PATH=$JAVA_HOME/bin:$PATH 
+    </code></pre>
+
+    <h2 id="criar-pasta-baixar-repo"># 2.1. Criar pasta da rede ILIADA Besu IDD e baixar o repositório ILIADA</h2>
+    <pre><code>mkdir iliada
+cd iliada
+
+git clone https://oauth2:your_token@git.rnp.br/iliada-blockchain/m3/rede-besu-idd-v1.git
+
+# Renomear a pasta clonada do git:
+
+mv rede-besu-idd-v1 rede-besu-idd-v1-3
+cd rede-besu-idd-v1-3
+    </code></pre>
+
+    <h2 id="baixar-binarios-besu"># 2.2. Baixar os binários do Besu</h2>
+    <p>USAR A VERSÂO 24.5.4</p>
+    <pre><code>curl -L https://github.com/hyperledger/besu/releases/download/24.5.4/besu-24.5.4.zip -o besu-24.5.4.zip 
+
+# curl -L https://hyperledger.jfrog.io/artifactory/besu-binaries/besu/23.7.3/besu-23.7.3.zip -o besu-23.7.3.zip
+
+unzip besu-24.5.4.zip
+
+besu-24.5.4/bin/besu --version
+    </code></pre>
+
+    <h2 id="gerar-chaves"># 2.3. Gerar chaves dos nodes</h2>
+    <pre><code>mkdir -p config/nodes/rnp-validator1
+mkdir -p config/nodes/rnp-validator2
+
+besu-24.5.4/bin/besu --data-path=config/nodes/rnp-validator1 public-key export --to=config/nodes/rnp-validator1/key.pub
+
+besu-24.5.4/bin/besu --data-path=config/nodes/rnp-validator1 public-key export-address --to=config/nodes/rnp-validator1/node.id
+
+besu-24.5.4/bin/besu --data-path=config/nodes/rnp-validator2 public-key export --to=config/nodes/rnp-validator2/key.pub
+
+besu-24.5.4/bin/besu --data-path=config/nodes/rnp-validator2 public-key export-address --to=config/nodes/rnp-validator2/node.id
+    </code></pre>
+
+    <h2 id="copiar-arquivos-config"># 3.1. Na pasta da rede ILIADA, copiar os arquivos de configuração para pastas de cada node:</h2>
+    <p>Caso não tenha clonado o repositório ILIADA:</p>
+    <pre><code>cd iliada-besu-idd
+
+git clone https://oauth2:your_token@git.rnp.br/iliada-blockchain/m3/rede-besu-idd-v1.git
+
+mv rede-besu-idd-v1 rede-besu-idd-v1-3
+cd rede-besu-idd-v1-3
+    </code></pre>
+    <p>Para cada node, executar:</p>
+    <pre><code>cp -r config/nodes/org1-node1-exemplo/* config/nodes/rnp-validator1/
+
+mkdir -p volumes/rnp-validator1
+    </code></pre>
+    <p>Caso as chaves já tenham sido geradas em uma versão anterior, copiar as mesmas para as pastas dos nodes da nova rede:</p>
+    <pre><code>cd ..
+
+cp rede-besu-idd-v1-2/config/nodes/rnp-validator1/key rede-besu-idd-v1-3/config/nodes/rnp-validator1/key
+
+cp rede-besu-idd-v1-2/config/nodes/rnp-validator1/key.pub rede-besu-idd-v1-3/config/nodes/rnp-validator1/key.pub
+
+cp rede-besu-idd-v1-2/config/nodes/rnp-validator1/node.id rede-besu-idd-v1-3/config/nodes/rnp-validator1/node.id
+    </code></pre>
+
+    <h2 id="alterar-docker-compose"># 3.2. Alterar o docker-compose.yml que está dentro da pasta de cada node, de acordo com os dados do node a ser executado:</h2>
+    <pre><code>nano docker-compose.yaml
+    </code></pre>
+    <p>OBS: Traduzir o docker-compose do indy-besu para o modelo de docker compose da rede distribuída ILIADA, habilitando o permissionamento de nodes.</p>
+
+</body>
+</html>
